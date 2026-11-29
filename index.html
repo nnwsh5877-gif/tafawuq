@@ -215,10 +215,19 @@
   let currentCat = 'الأثاث';
   const quotes = ["النجاح هو مجموع جهود صغيرة تتكرر يوماً بعد يوم.", "تعب الدراسة يزول، ويبقى فخر التفوق.", "كل ساعة تركز فيها تقربك خطوة لحلمك.", "لا تؤجل عمل اليوم إلى الغد، ابدأ الآن."];
 
-  window.addEventListener('load', () => {
+  function hideSplash() {
+    const s = document.getElementById('splash-screen');
+    if (s && s.style.display !== 'none') {
+      s.style.opacity = '0';
+      setTimeout(() => { s.style.display = 'none'; }, 500);
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
     initData(); renderShopCats(); renderShopItems(); applyRoomStyles(); renderPlacedItems();
-    setTimeout(() => { const s = document.getElementById('splash-screen'); s.style.opacity = '0'; setTimeout(() => s.style.display = 'none', 600); }, 2500);
+    setTimeout(hideSplash, 2000);
   });
+  setTimeout(hideSplash, 3000);
 
   function initData() {
     document.getElementById('stars-val').innerText = `⭐ ${stars}`;
@@ -282,7 +291,7 @@
 
   function renderPlacedItems() {
     const layer = document.getElementById('placed-items-layer'); layer.innerHTML = '';
-    placedItems.forEach((p, idx) => {
+    placedItems.forEach((p) => {
       const el = document.createElement('div');
       el.className = 'placed-item';
       el.style.left = p.x + '%'; el.style.top = p.y + '%';
@@ -304,4 +313,3 @@
   function startSession() { if (!selectedDuration) return; document.getElementById('main-wrapper').style.display = 'none'; document.getElementById('bottom-nav').style.display = 'none'; document.getElementById('timer-screen').style.display = 'flex'; document.getElementById('goal-banner').innerText = `أكمل السشن لتربح ${rewardAmount} نجوم ⭐`; const c = document.getElementById('claim-btn'); c.disabled = true; c.classList.remove('active'); totalCycles = (selectedDuration === 0.5) ? 1 : selectedDuration; currentCycle = 1; startStudyPhase(); }
   function startStudyPhase() { isBreak = false; secondsLeft = (selectedDuration === 0.5) ? 25 * 60 : 50 * 60; document.getElementById('timer-box').classList.remove('break-mode'); document.getElementById('status-text').innerText = 'وقت الدراسة'; document.getElementById('cancel-btn').disabled = false; runTimer(); }
   function startBreakPhase() { isBreak = true; secondsLeft = (selectedDuration === 0.5) ? 5 * 60 : 10 * 60; document.getElementById('timer-box').classList.add('break-mode'); document.getElementById('status-text').innerText = 'وقت الاستراحة'; document.getElementById('cancel-btn').disabled = true; runTimer(); }
-  function runTimer() { clearInterval(timerInterval); updateDisplay(); timerInterval = setInterval(() => { secondsLeft--; updateDisplay(); if (secondsLeft <= 0) { clearInterval(timerInterval); if (!isBreak) { startBreakPhase(); } else { if (currentCycle < totalCycles) { currentCycle++; startStudyPhase(); } else { finishSession(); } } } }, 1000); }
